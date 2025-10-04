@@ -1,0 +1,41 @@
+.rive-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.rive-wrapper {
+  width: 600px;
+  height: 600px;
+  max-width: 90%;
+  max-height: 90%;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: white;
+}
+
+.rive-wrapper canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.rive-info {
+  margin-top: 1.5rem;
+  color: #666;
+  font-size: 0.9rem;
+  text-align: center;
+  max-width: 500px;
+}
+
+.rive-info code {
+  background-color: #f0f0f0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  color: #d63384;
+}
