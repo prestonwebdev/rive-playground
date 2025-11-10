@@ -1,39 +1,43 @@
-import { useState } from 'react'
-import RiveAnimation from './components/RiveAnimation'
-import ControlPanel from './components/ControlPanel'
+import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom'
+import ArrowAnimationPage from './pages/ArrowAnimationPage'
+import ColorViewModelPage from './pages/ColorViewModelPage'
 import './App.css'
 
-function App() {
-  const [booleanStates, setBooleanStates] = useState({
-    aiSelected: false,
-    benefitsSelected: false,
-    compSelected: false,
-    performanceSelected: false,
-    onboardingSelected: false,
-    timeSelected: false,
-    payrollSelected: false,
-    dataSelected: false,
-  })
-
-  const handleToggle = (toggleName) => {
-    setBooleanStates(prev => ({
-      ...prev,
-      [toggleName]: !prev[toggleName]
-    }))
-  }
-
+function Navigation() {
+  const location = useLocation()
+  
   return (
-    <div className="app-container">
-      <div className="left-column">
-        <ControlPanel 
-          booleanStates={booleanStates}
-          onToggle={handleToggle}
-        />
+    <nav className="navigation">
+      <h2>Rive Playground</h2>
+      <div className="nav-links">
+        <Link 
+          to="/" 
+          className={location.pathname === '/' ? 'active' : ''}
+        >
+          Arrow Animation
+        </Link>
+        <Link 
+          to="/color" 
+          className={location.pathname === '/color' ? 'active' : ''}
+        >
+          Color ViewModel
+        </Link>
       </div>
-      <div className="right-column">
-        <RiveAnimation booleanStates={booleanStates} />
+    </nav>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <div className="app-wrapper">
+        <Navigation />
+        <Routes>
+          <Route path="/" element={<ArrowAnimationPage />} />
+          <Route path="/color" element={<ColorViewModelPage />} />
+        </Routes>
       </div>
-    </div>
+    </BrowserRouter>
   )
 }
 
