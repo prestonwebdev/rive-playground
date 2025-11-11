@@ -5,8 +5,20 @@ function ColorControlPanel({
   onLoadingToggle, 
   onLogoScaleChange, 
   onUserNameChange,
-  onBrandColorChange 
+  onBrandColorChange,
+  onLogoImageChange,
+  onMaxHeightChange
 }) {
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0]
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader()
+      reader.onload = (event) => {
+        onLogoImageChange(event.target.result)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
   return (
     <div className="control-panel">
       <h1>Color ViewModel Controls</h1>
@@ -24,20 +36,6 @@ function ColorControlPanel({
           >
             {viewModelState.isLoading ? 'ON' : 'OFF'}
           </button>
-        </div>
-
-        <div className="control-group vertical">
-          <label htmlFor="logoScale">Logo Scale: {viewModelState.logoScale}</label>
-          <input
-            type="range"
-            id="logoScale"
-            min="0"
-            max="2"
-            step="0.1"
-            value={viewModelState.logoScale}
-            onChange={(e) => onLogoScaleChange(e.target.value)}
-            className="slider"
-          />
         </div>
 
         <div className="control-group vertical">
@@ -65,15 +63,32 @@ function ColorControlPanel({
             <span className="color-value">{viewModelState.brandColor}</span>
           </div>
         </div>
+
+        <div className="control-group vertical">
+          <label htmlFor="logoImage">Logo Image</label>
+          <input
+            type="file"
+            id="logoImage"
+            accept="image/*"
+            onChange={handleImageUpload}
+            className="file-input"
+          />
+          {viewModelState.logoImage && (
+            <div className="image-preview">
+              <img src={viewModelState.logoImage} alt="Logo preview" />
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="info-box">
         <h3>Current State:</h3>
         <ul>
           <li>Is Loading: <strong>{viewModelState.isLoading.toString()}</strong></li>
-          <li>Logo Scale: <strong>{viewModelState.logoScale}</strong></li>
+          <li>Logo Scale: <strong>{Math.round(viewModelState.logoScale)}</strong> <em>(auto-calculated)</em></li>
           <li>User Name: <strong>{viewModelState.userName || '(empty)'}</strong></li>
           <li>Brand Color: <strong>{viewModelState.brandColor}</strong></li>
+          <li>Logo Image: <strong>{viewModelState.logoImage ? 'Uploaded' : 'None'}</strong></li>
         </ul>
       </div>
     </div>

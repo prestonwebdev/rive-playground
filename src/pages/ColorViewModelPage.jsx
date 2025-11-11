@@ -7,7 +7,9 @@ function ColorViewModelPage() {
     isLoading: false,
     logoScale: 1,
     userName: '',
-    brandColor: '#FF6B6B'
+    brandColor: '#FF6B6B',
+    logoImage: null,
+    maxHeight: 50
   })
 
   const handleLoadingToggle = () => {
@@ -38,6 +40,20 @@ function ColorViewModelPage() {
     }))
   }
 
+  const handleLogoImageChange = (imageData) => {
+    setViewModelState(prev => ({
+      ...prev,
+      logoImage: imageData
+    }))
+  }
+
+  const handleMaxHeightChange = (value) => {
+    setViewModelState(prev => ({
+      ...prev,
+      maxHeight: parseFloat(value)
+    }))
+  }
+
   return (
     <div className="app-container">
       <div className="left-column">
@@ -47,10 +63,15 @@ function ColorViewModelPage() {
           onLogoScaleChange={handleLogoScaleChange}
           onUserNameChange={handleUserNameChange}
           onBrandColorChange={handleBrandColorChange}
+          onLogoImageChange={handleLogoImageChange}
+          onMaxHeightChange={handleMaxHeightChange}
         />
       </div>
       <div className="right-column">
-        <ColorRiveAnimation viewModelState={viewModelState} />
+        <ColorRiveAnimation 
+          viewModelState={viewModelState}
+          onLogoScaleChange={handleLogoScaleChange}
+        />
       </div>
     </div>
   )
