@@ -22,23 +22,55 @@ function ColorRiveAnimation({ viewModelState, onLogoScaleChange }) {
 
   // Handle non-image properties
   useEffect(() => {
-    if (!rive) return
+    if (!rive) {
+      console.log('[ColorRiveAnimation] Rive not ready yet')
+      return
+    }
 
     // Auto-binding exposes the current instance here:
     const vmi = rive.viewModelInstance      // <- official API
-    if (!vmi) return
+    if (!vmi) {
+      console.log('[ColorRiveAnimation] View model instance not ready')
+      return
+    }
+    
+    console.log('[ColorRiveAnimation] Updating view model properties:', viewModelState)
 
     // Boolean
     const isLoading = vmi.boolean('isLoading')
-    if (isLoading) isLoading.value = !!viewModelState.isLoading
+    if (isLoading) {
+      isLoading.value = !!viewModelState.isLoading
+      console.log('[ColorRiveAnimation] isLoading set to:', isLoading.value)
+    }
 
     // Number
     const logoScale = vmi.number('logo-scale')
-    if (logoScale) logoScale.value = Number(viewModelState.logoScale ?? 0)
+    if (logoScale) {
+      logoScale.value = Number(viewModelState.logoScale ?? 0)
+      console.log('[ColorRiveAnimation] logo-scale set to:', logoScale.value)
+    }
 
     // String
     const userName = vmi.string('user-name')
-    if (userName) userName.value = String(viewModelState.userName ?? '')
+    if (userName) {
+      userName.value = String(viewModelState.userName ?? '')
+      console.log('[ColorRiveAnimation] user-name set to:', userName.value)
+    }
+    
+    // Log the logo input value
+    const logoInput = vmi.string('logo')
+    if (logoInput) {
+      console.log('[ColorRiveAnimation] Current logo input value:', logoInput.value)
+    } else {
+      console.log('[ColorRiveAnimation] Warning: logo input not found in view model')
+    }
+    
+    // Log all available inputs for debugging
+    console.log('[ColorRiveAnimation] Available view model inputs:', {
+      strings: Object.keys(vmi).filter(k => typeof vmi[k]?.value === 'string'),
+      numbers: Object.keys(vmi).filter(k => typeof vmi[k]?.value === 'number'),
+      booleans: Object.keys(vmi).filter(k => typeof vmi[k]?.value === 'boolean')
+    })
 
     // Color (all of these are supported on color props)
     const brand = vmi.color('brand-color')
@@ -60,10 +92,11 @@ function ColorRiveAnimation({ viewModelState, onLogoScaleChange }) {
       if (viewModelState.logoImage) {
         // Check if we've already processed this exact image
         if (processedImageRef.current === viewModelState.logoImage) {
-          console.log('Image already processed, skipping...')
+          console.log('[ColorRiveAnimation] Image already processed, skipping...')
           return
         }
 
+        console.log('[ColorRiveAnimation] Processing new logo image...')
         // Mark as being processed immediately to prevent duplicate processing
         const currentImage = viewModelState.logoImage
         processedImageRef.current = currentImage
@@ -81,9 +114,9 @@ function ColorRiveAnimation({ viewModelState, onLogoScaleChange }) {
               // Convert decimal to whole number (0.50 -> 50)
               const scalePercentage = scale * 100
 
-              console.log('Image dimensions:', img.naturalWidth, 'x', img.naturalHeight)
-              console.log('Calculated scale (decimal):', scale)
-              console.log('Scale percentage (whole number):', scalePercentage)
+              console.log('[ColorRiveAnimation] Image dimensions:', img.naturalWidth, 'x', img.naturalHeight)
+              console.log('[ColorRiveAnimation] Calculated scale (decimal):', scale)
+              console.log('[ColorRiveAnimation] Scale percentage (whole number):', scalePercentage)
 
               // Update the parent state with the whole number for display
               if (onLogoScaleChange) {
@@ -96,7 +129,29 @@ function ColorRiveAnimation({ viewModelState, onLogoScaleChange }) {
                 const logoScale = vmi.number('logo-scale')
                 if (logoScale) {
                   logoScale.value = scalePercentage
-                  console.log('Logo scale set to:', scalePercentage)
+                  console.log('[ColorRiveAnimation] Logo scale set to:', scalePercentage)
+                } else {
+                  console.log('[ColorRiveAnimation] Warning: logo-scale property not found')
+                }
+                
+                // Trigger the bounce animation by setting logo enum to something other than the default
+                // Try as a number first (enum index), then as string
+                const logoEnumNumber = vmi.number('logo')
+                const logoEnumString = vmi.string('logo')
+                
+                if (logoEnumNumber) {
+                  const previousValue = logoEnumNumber.value
+                  // Set to 1 or 2 (assuming 0 is "self", and other indices are other assets)
+                  logoEnumNumber.value = 1
+                  console.log('[ColorRiveAnimation] Logo enum (number) changed from:', previousValue, 'to:', logoEnumNumber.value)
+                  console.log('[ColorRiveAnimation] Bounce animation should trigger (logo != self)')
+                } else if (logoEnumString) {
+                  const previousValue = logoEnumString.value
+                  logoEnumString.value = 'data-binding-test'  // or 'piedpiper' - any asset name that != "self"
+                  console.log('[ColorRiveAnimation] Logo enum (string) changed from:', previousValue, 'to:', logoEnumString.value)
+                  console.log('[ColorRiveAnimation] Bounce animation should trigger (logo != self)')
+                } else {
+                  console.log('[ColorRiveAnimation] Warning: logo enum not found - bounce animation will not trigger')
                 }
               }
 
@@ -106,21 +161,22 @@ function ColorRiveAnimation({ viewModelState, onLogoScaleChange }) {
 
               // Decode the image from the response (following the example pattern)
               const decodedImage = await decodeImage(new Uint8Array(imageBuffer))
+              console.log('[ColorRiveAnimation] Image decoded, setting logo image...')
               setLogoImage(decodedImage)
 
               // Clean up the decoded image
               decodedImage.unref()
               
-              console.log('Image successfully loaded and set')
+              console.log('[ColorRiveAnimation] ✓ Image successfully loaded and set')
             } catch (error) {
-              console.error('Failed to process image:', error)
+              console.error('[ColorRiveAnimation] Failed to process image:', error)
               // Reset processed ref on error so user can retry
               processedImageRef.current = null
             }
           }
 
           img.onerror = () => {
-            console.error('Failed to load image for dimension calculation')
+            console.error('[ColorRiveAnimation] Failed to load image for dimension calculation')
             // Reset processed ref on error so user can retry
             processedImageRef.current = null
           }
@@ -128,11 +184,12 @@ function ColorRiveAnimation({ viewModelState, onLogoScaleChange }) {
           // Set the src to trigger loading
           img.src = currentImage
         } catch (error) {
-          console.error('Failed to load image:', error)
+          console.error('[ColorRiveAnimation] Failed to load image:', error)
           // Reset processed ref on error so user can retry
           processedImageRef.current = null
         }
       } else {
+        console.log('[ColorRiveAnimation] No logo image provided, clearing...')
         // Clear the image if none is provided
         setLogoImage(null)
         processedImageRef.current = null
