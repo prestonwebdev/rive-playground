@@ -15,7 +15,7 @@ function YearInReviewControlsOnly() {
       }
     }
     return {
-      setPosition: 0,
+      setPosition: 6,
       levelsCompleted: 0
     }
   })
